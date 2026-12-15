@@ -13,6 +13,8 @@
   .bar { height: 10px; border: 1px solid var(--green-dim); width: 110px; display: inline-block; vertical-align: middle; margin-right: 6px; }
   .bar span { display: block; height: 100%; background: var(--green); box-shadow: 0 0 6px var(--green); }
   .bar.low span { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  table.plan { min-width: 860px; }
+  table.plan td { font-size: .92rem; }
 </style>
 </head>
 <body>
@@ -42,9 +44,29 @@
   </div>
 
   <h2>&gt; FLIGHT PLAN: CHRISTMAS EVE</h2>
+  <div class="dim" style="margin-bottom:12px;">Route follows midnight around the world, east to west. Deliveries in each zone run 2100–0500 local time.</div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="label">LEGS</div><div class="value" id="sLegs">--</div></div>
+    <div class="stat"><div class="label">COUNTRIES &amp; TERRITORIES</div><div class="value">200+</div></div>
+    <div class="stat"><div class="label">GIFTS (EST.)</div><div class="value" id="sGifts">--</div></div>
+    <div class="stat"><div class="label">DISTANCE (EST.)</div><div class="value">510,000 km</div></div>
+  </div>
+
+  <div class="grid" style="margin-bottom:18px;">
+    <div class="panel ice">
+      <h3 class="ice">🌨 Weather advisories</h3>
+      <div>Blizzard watch: Greenland &amp; northern Canada<br>Crosswinds: Patagonia (Juniper's favourite)<br>Heatwave: Australia, 38°C. Reindeer cooling vests issued<br>Fog: Newfoundland. Bramble on standby with lantern</div>
+    </div>
+    <div class="panel">
+      <h3>🥕 Refuelling depots</h3>
+      <div>Carrot &amp; cocoa depots: Ōtautahi · Wollongong · Ulaanbaatar · Nairobi · Reykjavík · Halifax · Honolulu<br><span class="dim">Cookies left out by children are counted as bonus fuel.</span></div>
+    </div>
+  </div>
+
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>LEG</th><th>REGION</th><th>WINDOW (LOCAL)</th><th>STATUS</th></tr></thead>
+    <table class="plan">
+      <thead><tr><th>LEG</th><th>ZONE</th><th>COUNTRIES &amp; TERRITORIES</th><th>KEY STOPS</th><th>GIFTS (EST.)</th><th>STATUS</th></tr></thead>
       <tbody id="plan"></tbody>
     </table>
   </div>
@@ -67,25 +89,79 @@
     ["Rear R", "Blitzen", "ok",   "READY",    92, "Loves a thunderstorm. Worryingly."],
     ["Reserve","Bramble", "hold", "TRAINEE",  71, "First season. Very keen. Very small."]
   ];
+  // Each region: [region name, [ [zone, countries (comma separated), key stops, gifts, status] ... ]]
+  // status: "Awaiting List" (gold), "Weather watch" (red), anything else (green)
   const PLAN = [
-    ["01", "Pacific Islands & New Zealand", "From 2200", "Awaiting List"],
-    ["02", "Australia (east coast first)",   "From 2200", "Awaiting List"],
-    ["03", "East & South-East Asia",         "From 2200", "Awaiting List"],
-    ["04", "South Asia & Middle East",       "From 2200", "Awaiting List"],
-    ["05", "Africa",                         "From 2200", "Awaiting List"],
-    ["06", "Europe & UK",                    "From 2200", "Awaiting List"],
-    ["07", "South America",                  "From 2200", "Awaiting List"],
-    ["08", "North America & Caribbean",      "From 2200", "Awaiting List"],
-    ["09", "Return to North Pole",           "By 0600",   "Cocoa on standby"]
+    ["PACIFIC & OCEANIA", [
+      ["UTC+14", "Kiribati (Line Islands)", "Kiritimati: first chimney on Earth", 48000, "Awaiting List"],
+      ["UTC+13", "Tonga, Samoa, Tokelau", "Nukuʻalofa, Apia", 210000, "Awaiting List"],
+      ["UTC+13", "New Zealand", "Auckland, Wellington, Ōtautahi, Dunedin, Queenstown", 2100000, "Awaiting List"],
+      ["UTC+12", "Fiji, Tuvalu, Marshall Islands, Nauru, Wallis & Futuna", "Suva, Funafuti, Majuro", 640000, "Awaiting List"],
+      ["UTC+11", "Vanuatu, Solomon Islands, New Caledonia, Norfolk Island", "Port Vila, Honiara, Nouméa", 520000, "Awaiting List"],
+      ["UTC+11", "Australia: NSW, Victoria, Tasmania, ACT", "Sydney, Wollongong, Newcastle, Canberra, Melbourne, Ballarat, Hobart, Dubbo", 7400000, "Weather watch"],
+      ["UTC+10", "Australia: Queensland; Papua New Guinea, Guam", "Brisbane, Cairns, Townsville, Port Moresby, Hagåtña", 4100000, "Awaiting List"],
+      ["UTC+9:30", "Australia: South Australia, Northern Territory", "Adelaide, Darwin, Alice Springs, Uluru", 1500000, "Awaiting List"]
+    ]],
+    ["EAST & SOUTH-EAST ASIA", [
+      ["UTC+9", "Japan, South Korea, Palau, Timor-Leste", "Tokyo, Osaka, Sapporo, Seoul, Busan, Dili", 21000000, "Awaiting List"],
+      ["UTC+8", "China, Taiwan, Hong Kong, Macau, Mongolia", "Beijing, Shanghai, Taipei, Hong Kong, Ulaanbaatar", 38000000, "Awaiting List"],
+      ["UTC+8", "Philippines, Singapore, Malaysia, Brunei, Australia (WA)", "Manila, Cebu, Singapore, Kuala Lumpur, Perth, Broome", 31000000, "Awaiting List"],
+      ["UTC+7", "Indonesia (west), Thailand, Vietnam, Cambodia, Laos", "Jakarta, Bangkok, Hanoi, Ho Chi Minh City, Phnom Penh", 29000000, "Awaiting List"],
+      ["UTC+6:30", "Myanmar, Cocos (Keeling) Islands", "Yangon, Mandalay", 3200000, "Awaiting List"]
+    ]],
+    ["SOUTH & CENTRAL ASIA", [
+      ["UTC+6", "Bangladesh, Bhutan, Kyrgyzstan", "Dhaka, Thimphu, Bishkek", 6100000, "Awaiting List"],
+      ["UTC+5:45", "Nepal", "Kathmandu, Pokhara (mind the mountains)", 1400000, "Awaiting List"],
+      ["UTC+5:30", "India, Sri Lanka", "Mumbai, Delhi, Chennai, Kolkata, Kochi, Colombo", 34000000, "Awaiting List"],
+      ["UTC+5", "Pakistan, Maldives, Uzbekistan, Kazakhstan (west)", "Karachi, Lahore, Malé, Tashkent", 5200000, "Awaiting List"],
+      ["UTC+4", "United Arab Emirates, Oman, Georgia, Armenia, Mauritius, Seychelles", "Dubai, Muscat, Tbilisi, Yerevan, Port Louis", 2900000, "Awaiting List"]
+    ]],
+    ["MIDDLE EAST, AFRICA & EUROPE", [
+      ["UTC+3", "Kenya, Ethiopia, Tanzania, Uganda, Madagascar, Saudi Arabia, Qatar", "Nairobi, Addis Ababa, Dar es Salaam, Kampala, Antananarivo", 14000000, "Awaiting List"],
+      ["UTC+3", "Russia (west), Turkey, Belarus", "Moscow, St Petersburg, Istanbul, Minsk", 13000000, "Awaiting List"],
+      ["UTC+2", "Finland, Greece, Romania, Ukraine, Egypt, Israel, Jordan, Lebanon", "Rovaniemi (wave hello), Athens, Bucharest, Kyiv, Cairo, Bethlehem", 16000000, "Awaiting List"],
+      ["UTC+2", "South Africa, Zimbabwe, Zambia, Botswana, Malawi, Mozambique, Rwanda", "Cape Town, Johannesburg, Harare, Lusaka, Kigali", 11000000, "Awaiting List"],
+      ["UTC+1", "Germany, France, Italy, Spain, Netherlands, Poland, Sweden, Norway, Denmark", "Berlin, Paris, Rome, Madrid, Amsterdam, Warsaw, Stockholm, Oslo", 41000000, "Awaiting List"],
+      ["UTC+1", "Nigeria, Cameroon, DR Congo (west), Angola, Algeria, Tunisia", "Lagos, Abuja, Douala, Kinshasa, Luanda", 18000000, "Awaiting List"],
+      ["UTC+0", "United Kingdom, Ireland, Portugal, Iceland", "London, Glasgow, Cardiff, Belfast, Dublin, Cork, Lisbon, Reykjavík", 16000000, "Awaiting List"],
+      ["UTC+0", "Ghana, Senegal, Côte d'Ivoire, Sierra Leone, Liberia", "Accra, Dakar, Abidjan, Freetown", 7600000, "Awaiting List"],
+      ["UTC−1", "Cape Verde, Azores", "Praia, Ponta Delgada", 220000, "Awaiting List"]
+    ]],
+    ["THE AMERICAS", [
+      ["UTC−2", "South Georgia, Fernando de Noronha, Greenland (east)", "Grytviken, Ittoqqortoormiit (good luck spelling it)", 15000, "Weather watch"],
+      ["UTC−3", "Brazil (east), Argentina, Uruguay, Chile (south), Falkland Islands", "São Paulo, Rio de Janeiro, Buenos Aires, Montevideo, Punta Arenas", 27000000, "Weather watch"],
+      ["UTC−3:30", "Canada: Newfoundland", "St John's, Gander", 260000, "Weather watch"],
+      ["UTC−4", "Canada: Atlantic; Caribbean; Venezuela, Bolivia, Paraguay", "Halifax, Charlottetown, San Juan, Port of Spain, Caracas, La Paz", 9400000, "Awaiting List"],
+      ["UTC−5", "USA (east), Canada (east), Colombia, Peru, Ecuador, Jamaica, Cuba", "New York, Washington DC, Atlanta, Toronto, Montréal, Bogotá, Lima, Kingston", 46000000, "Awaiting List"],
+      ["UTC−6", "USA (central), Mexico, Guatemala, Costa Rica, Honduras, El Salvador", "Chicago, Dallas, Winnipeg, Mexico City, Guatemala City, San José", 33000000, "Awaiting List"],
+      ["UTC−7", "USA (mountain), Canada (Alberta)", "Denver, Phoenix, Tucson, Salt Lake City, Calgary, Edmonton", 9100000, "Awaiting List"],
+      ["UTC−8", "USA (Pacific), Canada (British Columbia)", "Los Angeles, San Francisco, Seattle, Portland, Vancouver", 21000000, "Awaiting List"],
+      ["UTC−9", "USA (Alaska), French Polynesia (Gambier)", "Anchorage, Juneau, Fairbanks", 310000, "Awaiting List"],
+      ["UTC−10", "USA (Hawaii), Cook Islands, French Polynesia (Tahiti)", "Honolulu, Hilo, Avarua, Papeʻete", 760000, "Awaiting List"],
+      ["UTC−11", "American Samoa, Niue, Midway", "Pago Pago, Alofi: last chimney on Earth", 40000, "Awaiting List"]
+    ]],
+    ["RETURN", [
+      ["—", "North Pole", "Landing pad 1. Cocoa on standby. Reindeer straight to bed.", 0, "Cocoa ready"]
+    ]]
   ];
+
   document.getElementById("roster").innerHTML = ROSTER.map(r => `
     <tr><td class="nowrap">${r[0]}</td><td class="ice nowrap">${r[1]}</td>
     <td><span class="tag ${r[2]}">${r[3]}</span></td>
     <td class="nowrap"><span class="bar ${r[4] < 85 ? "low" : ""}"><span style="width:${r[4]}%"></span></span>${r[4]}%</td>
     <td>${r[5]}</td></tr>`).join("");
-  document.getElementById("plan").innerHTML = PLAN.map(p => `
-    <tr><td>${p[0]}</td><td>${p[1]}</td><td class="nowrap">${p[2]}</td>
-    <td><span class="tag ${p[3] === "Awaiting List" ? "hold" : "ok"}">${p[3].toUpperCase()}</span></td></tr>`).join("");
+  let leg = 0, gifts = 0;
+  const fmt = n => n ? n.toLocaleString("en-AU") : "—";
+  const tagFor = st => st === "Awaiting List" ? "hold" : st === "Weather watch" ? "stop" : "ok";
+  document.getElementById("plan").innerHTML = PLAN.map(([region, legs]) =>
+    `<tr><td colspan="6" class="ice" style="padding-top:16px;border-bottom:1px dashed var(--green-dim);">❄ ${region}</td></tr>` +
+    legs.map(l => {
+      leg++; gifts += l[3];
+      return `<tr><td>${String(leg).padStart(2, "0")}</td><td class="nowrap">${l[0]}</td><td>${l[1]}</td><td class="dim">${l[2]}</td>
+              <td class="nowrap">${fmt(l[3])}</td><td><span class="tag ${tagFor(l[4])}">${l[4].toUpperCase()}</span></td></tr>`;
+    }).join("")).join("");
+  document.getElementById("sLegs").textContent = leg;
+  document.getElementById("sGifts").textContent = (gifts / 1e6).toFixed(0) + " million";
 </script>
 </body>
 </html>
