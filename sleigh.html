@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOEL DIVISION // Sleigh Operations</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stat-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 18px; }
+  .stat { border: 1px solid var(--green-dim); background: var(--panel); padding: 12px 14px; }
+  .stat .label { color: var(--green-dim); font-size: .85rem; }
+  .stat .value { font-size: 1.35rem; margin-top: 4px; }
+  .bar { height: 10px; border: 1px solid var(--green-dim); width: 110px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .bar span { display: block; height: 100%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .bar.low span { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div id="topbar"></div>
+
+  <h1>Sleigh Operations</h1>
+  <div class="sub">Flight Director: Juniper Sprocket · Reindeer Keeper: Moss Underbough</div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="label">DEPARTURE IN</div><div class="value ice countdown">--</div></div>
+    <div class="stat"><div class="label">FLIGHT PLAN</div><div class="value warn">ON HOLD</div></div>
+    <div class="stat"><div class="label">SLEIGH</div><div class="value">READY ✓</div></div>
+    <div class="stat"><div class="label">GIFT LOAD</div><div class="value bad">NOT VERIFIED</div></div>
+  </div>
+
+  <div class="panel red">
+    <span class="bad">⚠ LOADING SUSPENDED.</span> Gifts cannot be loaded until the List is verified. Loading crews have been stood down until the List Engine is restored. Contact Wren Tinselby (ext. 1224) for updates.
+  </div>
+
+  <h2>&gt; REINDEER ROSTER</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>POS</th><th>REINDEER</th><th>STATUS</th><th>FITNESS</th><th>KEEPER'S NOTES</th></tr></thead>
+      <tbody id="roster"></tbody>
+    </table>
+  </div>
+
+  <h2>&gt; FLIGHT PLAN: CHRISTMAS EVE</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>LEG</th><th>REGION</th><th>WINDOW (LOCAL)</th><th>STATUS</th></tr></thead>
+      <tbody id="plan"></tbody>
+    </table>
+  </div>
+  <div class="dim" style="margin-top:8px;">All times subject to weather, chimney width, and the number of biscuits left out.</div>
+
+  <div id="footer"><footer></footer></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  // [position, name, statusClass, statusText, fitness %, notes]
+  const ROSTER = [
+    ["Lead L", "Dasher",  "ok",   "READY",    96, "Fastest off the mark. Knows it."],
+    ["Lead R", "Dancer",  "ok",   "READY",    94, "Insists on a warm-up routine. Fair enough."],
+    ["Mid L",  "Prancer", "ok",   "READY",    91, "Excellent on rooftops."],
+    ["Mid R",  "Vixen",   "ok",   "READY",    93, "Best night vision in the team."],
+    ["Mid L",  "Comet",   "hold", "MONITOR",  78, "Slight cough. Extra hay prescribed."],
+    ["Mid R",  "Cupid",   "ok",   "READY",    90, "Keeps team morale high."],
+    ["Rear L", "Donner",  "ok",   "READY",    95, "Strongest puller. Handles heavy legs."],
+    ["Rear R", "Blitzen", "ok",   "READY",    92, "Loves a thunderstorm. Worryingly."],
+    ["Reserve","Bramble", "hold", "TRAINEE",  71, "First season. Very keen. Very small."]
+  ];
+  const PLAN = [
+    ["01", "Pacific Islands & New Zealand", "From 2200", "Awaiting List"],
+    ["02", "Australia (east coast first)",   "From 2200", "Awaiting List"],
+    ["03", "East & South-East Asia",         "From 2200", "Awaiting List"],
+    ["04", "South Asia & Middle East",       "From 2200", "Awaiting List"],
+    ["05", "Africa",                         "From 2200", "Awaiting List"],
+    ["06", "Europe & UK",                    "From 2200", "Awaiting List"],
+    ["07", "South America",                  "From 2200", "Awaiting List"],
+    ["08", "North America & Caribbean",      "From 2200", "Awaiting List"],
+    ["09", "Return to North Pole",           "By 0600",   "Cocoa on standby"]
+  ];
+  document.getElementById("roster").innerHTML = ROSTER.map(r => `
+    <tr><td class="nowrap">${r[0]}</td><td class="ice nowrap">${r[1]}</td>
+    <td><span class="tag ${r[2]}">${r[3]}</span></td>
+    <td class="nowrap"><span class="bar ${r[4] < 85 ? "low" : ""}"><span style="width:${r[4]}%"></span></span>${r[4]}%</td>
+    <td>${r[5]}</td></tr>`).join("");
+  document.getElementById("plan").innerHTML = PLAN.map(p => `
+    <tr><td>${p[0]}</td><td>${p[1]}</td><td class="nowrap">${p[2]}</td>
+    <td><span class="tag ${p[3] === "Awaiting List" ? "hold" : "ok"}">${p[3].toUpperCase()}</span></td></tr>`).join("");
+</script>
+</body>
+</html>

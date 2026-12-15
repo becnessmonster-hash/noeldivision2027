@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOEL DIVISION // IT Helpdesk</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .cols { display: grid; gap: 18px; grid-template-columns: 2fr 1fr; align-items: start; }
+  .ticket { border-bottom: 1px dashed var(--green-dim); padding: 10px 0; }
+  .ticket:last-child { border-bottom: none; }
+  .ticket .t-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ticket .t-id { color: var(--gold); }
+  .ticket .t-who { color: var(--green-dim); font-size: .85rem; }
+  .ticket .t-reply { margin-top: 6px; padding-left: 12px; border-left: 2px solid var(--green-dim); color: var(--ice); font-size: .92rem; text-shadow: 0 0 4px rgba(191,233,255,.4); }
+  form button { margin-top: 16px; width: 100%; }
+  #ticketStatus { min-height: 2.6em; margin-top: 12px; white-space: pre-wrap; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div id="topbar"></div>
+
+  <h1>IT Helpdesk</h1>
+  <div class="sub">Helpdesk Lead: Kip Frostwick · ext. 2512 · "Have you tried turning it off and on again?"</div>
+
+  <div class="cols">
+    <div>
+      <h2 style="margin-top:0;">&gt; RECENT TICKETS</h2>
+      <div class="panel" id="tickets"></div>
+
+      <h2>&gt; LOST PROPERTY</h2>
+      <div class="panel">
+        <div class="dim" style="margin-bottom:8px;">Items handed in to IT. Claim at the Helpdesk, Level 1.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ITEM</th><th>FOUND</th><th>WHERE</th></tr></thead>
+            <tbody id="lost"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <form class="panel ice" id="ticketForm" autocomplete="off">
+        <h3 class="ice">🛠️ Log a new ticket</h3>
+        <label for="tName">Your name</label>
+        <input id="tName">
+        <label for="tType">Problem type</label>
+        <select id="tType">
+          <option>Password / login</option>
+          <option>Screen or keyboard</option>
+          <option>Printer (wrapping paper jam)</option>
+          <option>Suspicious activity</option>
+          <option>Other</option>
+        </select>
+        <label for="tDesc">Describe the problem</label>
+        <textarea id="tDesc" rows="4"></textarea>
+        <button type="submit">[ SUBMIT TICKET ]</button>
+        <div id="ticketStatus"></div>
+      </form>
+
+      <div class="panel">
+        <h3>💡 Password tips</h3>
+        <div>✓ Long and hard to guess<br>✓ Change it by 20 Dec<br>✗ Not your reindeer's name<br>✗ Not "password123"<br>✗ Not on a sticky note on your screen</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"><footer></footer></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  // [ticket id, raised by, subject, statusClass, statusText, description, IT reply]
+  const TICKETS = [
+    ["#4471", "Wren Tinselby, Archives · 01 Dec", "URGENT: List Engine checksum mismatch", "stop", "ESCALATED",
+      "Daily checksum has failed twice. Records have been altered. Need full access logs for 30 Nov to 1 Dec.",
+      "Logs pulled. The access key used is not one we recognise. Escalated to Santa. — Kip"],
+    ["#4468", "Pip Hollowell, Archives · 01 Dec", "Screen flickered on night shift", "ok", "CLOSED",
+      "My screen flickered once at about quarter to three in the morning. Just once. Probably the snow?",
+      "Probably the snow. Closing ticket. — Kip  [Re-opened 02 Dec, linked to #4471]"],
+    ["#4452", "Pip Hollowell, Archives · 27 Nov", "Locked out of my account", "ok", "RESOLVED",
+      "I forgot my password again. It was password123. Or was it password124?",
+      "Password reset. Pip, we have talked about this. — Kip"],
+    ["#4447", "Tibbet Ribbonsworth, Workshop · 26 Nov", "Printer jammed with wrapping paper", "ok", "RESOLVED",
+      "Someone tried to print on wrapping paper again. It is now covered in reindeer.",
+      "Printer freed. Paper confiscated. — Kip"],
+    ["#4439", "Holly Jinglebottom, Comms · 22 Nov", "Newsletter photos won't upload", "hold", "IN PROGRESS",
+      "The photos from Barnaby's farewell party won't upload to Workshop News.",
+      "File sizes too large, working on it. Lovely cake though. — Kip"],
+    ["#4430", "Moss Underbough, Sleigh Ops · 18 Nov", "Reindeer chewed the network cable", "ok", "RESOLVED",
+      "Blitzen ate the stable's network cable. Again.",
+      "Cable replaced and wrapped in something less delicious. — Kip"]
+  ];
+  // [item, date found, where]
+  const LOST = [
+    ["Red knitted scarf (very long)", "28 Nov", "Archives stairwell"],
+    ["Reading glasses, half-moon", "15 Nov", "Archives reception"],
+    ["One jingle bell (from a hat?)", "02 Dec", "Level 1 corridor"],
+    ["Half-eaten gingerbread biscuit", "01 Dec", "Archives night desk"],
+    ["Sunscreen, SPF 50+", "03 Dec", "Southern Hemisphere desk"]
+  ];
+
+  const $ = id => document.getElementById(id);
+  $("tickets").innerHTML = TICKETS.map(t => `
+    <div class="ticket">
+      <div class="t-head"><span><span class="t-id">${t[0]}</span> ${t[2]}</span><span class="tag ${t[3]}">${t[4]}</span></div>
+      <div class="t-who">${t[1]}</div>
+      <div>${t[5]}</div>
+      <div class="t-reply">${t[6]}</div>
+    </div>`).join("");
+  $("lost").innerHTML = LOST.map(l => `<tr><td>${l[0]}</td><td class="nowrap">${l[1]}</td><td>${l[2]}</td></tr>`).join("");
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  $("ticketForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const st = $("ticketStatus");
+    st.className = "";
+    st.textContent = "> Submitting ...";
+    await sleep(800);
+    const num = 4472 + Math.floor(Math.random() * 20);
+    st.textContent = `> Ticket #${num} logged.\n> Kip will get to it after the List is fixed.`;
+    e.target.reset();
+  });
+</script>
+</body>
+</html>

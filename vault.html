@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOEL DIVISION // Frost Vault Access</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .vault { text-align: center; }
+  .flakes { color: var(--ice); text-shadow: 0 0 8px var(--ice); letter-spacing: 8px; margin-top: 20px; }
+  .vault h1 { font-size: 2rem; letter-spacing: 4px; }
+  .vault-box {
+    position: relative; display: inline-block; width: 420px; max-width: 100%;
+    border: 1px solid var(--ice); padding: 32px 28px 12px; text-align: left; margin-top: 20px;
+    background: linear-gradient(180deg, rgba(191,233,255,.08), rgba(191,233,255,0) 60%);
+    box-shadow: 0 0 18px rgba(191,233,255,.2), inset 0 0 18px rgba(191,233,255,.08);
+  }
+  .vault-box::before { /* icicles */
+    content: ""; position: absolute; left: 6px; right: 6px; top: 0; height: 16px;
+    background: linear-gradient(to bottom, var(--ice), rgba(191,233,255,0));
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px);
+    mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px);
+    opacity: .85;
+  }
+  .vault-box label { margin-top: 0; color: var(--ice); text-shadow: 0 0 6px rgba(191,233,255,.6); }
+  .vault-box input { font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase; }
+  .vault-box button { margin-top: 18px; width: 100%; }
+  #vaultStatus { min-height: 4.5em; margin-top: 16px; white-space: pre-wrap; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  @media (max-width: 600px) { .vault h1 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div id="topbar"></div>
+
+  <div class="vault">
+    <div class="flakes">❄ ❅ ❆ ❅ ❄</div>
+    <h1>FROST VAULT ACCESS</h1>
+    <div class="sub">Authorised personnel only. All attempts are logged.</div>
+
+    <form class="vault-box" id="vaultForm" autocomplete="off">
+      <label for="pw">&gt; ENTER BACKUP PASSWORD:</label>
+      <input type="password" id="pw" spellcheck="false" autocapitalize="characters">
+      <button type="submit">[ SUBMIT ]</button>
+      <div id="vaultStatus"></div>
+    </form>
+    <div style="margin-top:20px;"><a href="list-engine.html">&lt; return to List Engine</a></div>
+  </div>
+
+  <div id="footer"><footer></footer></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  // ===== SETTINGS =====
+  // SHA-256 hash of the password (uppercase, spaces removed). Current: NICELIST
+  const PASSWORD_HASH = "047ad7981f44ab515fb95625524adbb9a9a9399ac2e4eba34d1f087a19b637a9";
+  // Optional: page to send players to after a correct password ("" = stay on page)
+  const SUCCESS_URL = "";
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const $ = id => document.getElementById(id);
+  $("pw").focus();
+
+  async function sha256(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  let attempts = 0;
+  $("vaultForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const status = $("vaultStatus");
+    const guess = $("pw").value.toUpperCase().replace(/\s+/g, "");
+    if (!guess) return;
+    status.className = "";
+    status.textContent = "> Verifying ...";
+    await sleep(900);
+    if ((await sha256(guess)) === PASSWORD_HASH) {
+      status.textContent = "> ACCESS GRANTED ❄\n> Restoring LIST_BACKUP_01NOV.bak ...";
+      await sleep(1500);
+      status.textContent += "\n> 4,812 records restored.\n> The List is right again. 🎄";
+      if (SUCCESS_URL) { await sleep(2000); location.href = SUCCESS_URL; }
+    } else {
+      attempts++;
+      status.className = "bad";
+      status.textContent = `> ACCESS DENIED\n> Failed attempts logged: ${attempts}`;
+      const box = $("vaultForm");
+      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      $("pw").value = ""; $("pw").focus();
+    }
+  });
+
+  /* HOW TO CHANGE THE PASSWORD
+     1. Pick a password (case and spaces are ignored, so "Nice List" = "NICELIST").
+     2. Get the SHA-256 hash of it in UPPERCASE with no spaces (any online SHA-256 generator),
+        or ask Claude to do it.
+     3. Paste it into PASSWORD_HASH above.
+     The check only works over https (GitHub Pages is fine). */
+</script>
+</body>
+</html>

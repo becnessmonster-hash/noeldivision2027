@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOEL DIVISION // Home</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .alert-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .big-count { font-size: 1.4rem; color: var(--ice); text-shadow: 0 0 12px rgba(191,233,255,.8); letter-spacing: 2px; }
+  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .tiles a { display: block; border: 1px solid var(--green-dim); padding: 14px; text-decoration: none; color: var(--green); background: var(--panel); }
+  .tiles a:hover, .tiles a:focus { border-color: var(--gold); color: var(--gold); outline: none; }
+  .tiles .icon { font-size: 1.4rem; display: block; margin-bottom: 6px; text-shadow: none; }
+  ul.notices { margin: 0; padding-left: 18px; }
+  ul.notices li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div id="topbar"></div>
+
+  <div class="ticker"><span>❄ WORKSHOP NEWS: Cocoa machine on Level 2 is FIXED (again) &nbsp;★&nbsp; Toy Testing reports 98.4% squeak compliance &nbsp;★&nbsp; Reminder: all staff must change passwords by 20 December &nbsp;★&nbsp; LIST ENGINE: integrity alert under investigation &nbsp;★&nbsp; Southern Hemisphere team reports 31°C and "no snow, send help" &nbsp;★&nbsp; Farewell card for Barnaby Quill still circulating, sign at Archives reception ❄</span></div>
+
+  <h1>Good tidings, elf!</h1>
+  <div class="sub">Welcome to the Noel Division staff intranet.</div>
+
+  <div class="panel red alert-bar">
+    <div>
+      <div class="bad">⚠ PRIORITY ALERT: LIST ENGINE INTEGRITY BREACH</div>
+      <div class="dim">01 Dec 02:47 NPT · 4,812 records affected · Investigation led by Wren Tinselby, Head of List Integrity</div>
+    </div>
+    <a class="btn" href="list-engine.html">VIEW DETAILS</a>
+  </div>
+
+  <div class="grid">
+    <div class="panel ice">
+      <h3>🛷 Sleigh departure in</h3>
+      <div class="big-count countdown">--</div>
+      <div class="dim" style="margin-top:6px;">Christmas Eve · Flight plan status: <span class="warn">ON HOLD</span></div>
+    </div>
+    <div class="panel">
+      <h3>📌 Staff notices</h3>
+      <ul class="notices">
+        <li>All passwords must be changed by <span class="warn">20 December</span>. (IT)</li>
+        <li>Archives basement is <span class="bad">restricted</span> until further notice.</li>
+        <li>Night shift: biscuit crumbs in keyboards will be traced. (Facilities)</li>
+        <li>Reindeer flight drills: Tuesdays and Thursdays, 0600.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>⭐ Elf of the Month</h3>
+      <div>Juniper Sprocket, Sleigh Operations</div>
+      <div class="dim" style="margin-top:6px;">For re-routing 3,000 deliveries around a blizzard over Patagonia with 12 minutes' notice. Legendary.</div>
+    </div>
+  </div>
+
+  <h2>&gt; QUICK LINKS</h2>
+  <div class="tiles">
+    <a href="list-engine.html"><span class="icon">📜</span>List Engine</a>
+    <a href="vault.html"><span class="icon">❄️</span>Frost Vault</a>
+    <a href="staff.html"><span class="icon">🧝</span>Staff Directory</a>
+    <a href="news.html"><span class="icon">📰</span>Workshop News</a>
+    <a href="sleigh.html"><span class="icon">🦌</span>Sleigh Ops</a>
+    <a href="helpdesk.html"><span class="icon">🛠️</span>IT Helpdesk</a>
+  </div>
+
+  <div id="footer"><footer></footer></div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

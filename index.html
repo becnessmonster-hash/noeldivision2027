@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOEL DIVISION // Staff Login</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .login-wrap { text-align: center; }
+  .login-wrap .banner { justify-content: center; margin-top: 40px; }
+  .login-box { display: inline-block; width: 420px; max-width: 100%; text-align: left; margin-top: 30px; }
+  .login-box button { width: 100%; margin-top: 20px; }
+  #loginStatus { min-height: 3em; margin-top: 14px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="screen login-wrap">
+  <div class="candy"><div class="header">
+    <span class="brand">❄ NOEL DIVISION</span>
+    <span class="dim">SECURE STAFF NETWORK</span>
+  </div></div>
+
+  <div class="banner">
+<div class="ascii">    <span class="star">★</span>
+   /<span class="o1">o</span>\
+  / <span class="o2">*</span> \
+ /<span class="o3">o</span>   <span class="o1">o</span>\
+/__<span class="o2">*</span>__<span class="o3">o</span>\
+   <span class="trunk">|_|</span></div>
+    <div class="banner-text" style="text-align:left;">
+      <div class="big">NOEL DIVISION</div>
+      <div class="small">THE NORTH POLE STAFF INTRANET</div>
+    </div>
+  </div>
+
+  <p class="dim">Authorised elves only. Unauthorised access will be reported to Santa.</p>
+
+  <form class="panel ice login-box" id="loginForm" autocomplete="off">
+    <label for="elfid" class="ice">&gt; ELF NAME OR STAFF ID:</label>
+    <input id="elfid" spellcheck="false">
+    <label for="pass" class="ice">&gt; PASSCODE:</label>
+    <input id="pass" type="password">
+    <button type="submit">[ LOG IN ]</button>
+    <div id="loginStatus"></div>
+    <div class="dim" style="font-size:.85rem;">Forgot your passcode? Contact the IT Helpdesk (ext. 2512).<br>Please do NOT use "password123". You know who you are.</div>
+  </form>
+  <div id="footer" class="footer"></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  // Any name/passcode is accepted: this page just sets the "logged in" name shown on other pages.
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  document.getElementById("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = document.getElementById("elfid").value.trim() || "GUEST ELF";
+    const st = document.getElementById("loginStatus");
+    st.className = "";
+    st.textContent = "> Verifying credentials ...";
+    await sleep(900);
+    st.textContent += "\n> WELCOME, " + name.toUpperCase() + ". ❄";
+    try { sessionStorage.setItem("noelUser", name.toUpperCase()); } catch (err) {}
+    await sleep(900);
+    location.href = "home.html";
+  });
+</script>
+</body>
+</html>

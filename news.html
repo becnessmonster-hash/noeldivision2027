@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOEL DIVISION // Workshop News</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .masthead { text-align: center; border-top: 3px double var(--green-dim); border-bottom: 3px double var(--green-dim); padding: 10px 0; margin-bottom: 22px; }
+  .masthead .title { font-size: 2rem; letter-spacing: 6px; color: var(--ice); text-shadow: 0 0 12px rgba(191,233,255,.8), 0 0 2px #fff; }
+  .masthead .meta { color: var(--green-dim); font-size: .9rem; }
+  .news { display: grid; gap: 18px; grid-template-columns: 2fr 1fr; }
+  .news article { border: 1px solid var(--green-dim); background: var(--panel); padding: 16px 18px; margin-bottom: 18px; }
+  .news article.lead { border-color: var(--gold); }
+  .news article h2 { color: var(--gold); text-shadow: 0 0 6px rgba(255,209,102,.5); margin: 0 0 4px; }
+  .byline { color: var(--green-dim); font-size: .85rem; margin-bottom: 10px; }
+  .news p { margin: 0 0 10px; }
+  blockquote { margin: 10px 0; padding-left: 14px; border-left: 2px solid var(--ice); color: var(--ice); text-shadow: 0 0 6px rgba(191,233,255,.5); }
+  .side h3 { margin-top: 0; }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li { margin-bottom: 6px; }
+  @media (max-width: 760px) { .news { grid-template-columns: 1fr; } .masthead .title { font-size: 1.3rem; letter-spacing: 3px; } }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div id="topbar"></div>
+
+  <div class="masthead">
+    <div class="title">❄ WORKSHOP NEWS ❄</div>
+    <div class="meta">The staff newsletter of the North Pole · December Edition · Editor: Holly Jinglebottom</div>
+  </div>
+
+  <div class="news">
+    <div>
+      <article class="lead">
+        <h2>Farewell, Barnaby: 312 Years in the Archives</h2>
+        <div class="byline">By Holly Jinglebottom · Communications</div>
+        <p>The North Pole Archives said a fond goodbye this spring to Barnaby Quill, who retired after 312 years as Head Archivist. He was the longest-serving elf in Archives history.</p>
+        <p>Barnaby oversaw 312 Lists and never once missed a checksum. He also personally designed the Frost Vault backup system. Colleagues remember his ink-stained fingers, his terrible puns and his habit of leaving notes in unexpected places.</p>
+        <p>When asked for parting advice, Barnaby smiled and said:</p>
+        <blockquote>"Don't keep everything in one place. And trust that the right people will always find their way."</blockquote>
+        <p>He has retired to "somewhere warm". When asked where, he only winked. His farewell card is still at Archives reception for anyone who hasn't signed it yet.</p>
+      </article>
+
+      <article>
+        <h2>IT Reminder: Change Your Passwords!</h2>
+        <div class="byline">By Kip Frostwick · IT Helpdesk</div>
+        <p>All staff must change their Noel Division passwords by <span class="warn">20 December</span>. A strong password is long, hard to guess, and NOT the name of your favourite reindeer.</p>
+        <p>We would also like to remind one member of the Archives night shift that "password123" is not a password. It is a cry for help.</p>
+        <p>Following the List Engine incident, please report anything unusual to the Helpdesk on ext. 2512, however small. Odd flickers, strange messages and missing biscuits all count.</p>
+      </article>
+
+      <article>
+        <h2>Toy Testing Hits Record Squeak Compliance</h2>
+        <div class="byline">By Toy Quality Assurance</div>
+        <p>This year's rubber ducks achieved 98.4% squeak compliance, a new Workshop record. The remaining 1.6% are "too quiet to be heard over the sleigh bells" and will be reworked.</p>
+        <p>The team sends best wishes to Senior Toy Tester Kezia Plum, who is on leave this month.</p>
+      </article>
+
+      <article>
+        <h2>G'day From Down Under!</h2>
+        <div class="byline">By Banjo Wattleby · Southern Hemisphere Liaison</div>
+        <p>Greetings from Wollongong, where it's 31 degrees and the closest thing to snow is the sand. The Southern Hemisphere team would like to remind everyone that Christmas here means prawns, pavlova and a swim before lunch.</p>
+        <p>Reindeer remain unconvinced about the beach. We are working on it.</p>
+      </article>
+    </div>
+
+    <div class="side">
+      <div class="panel ice">
+        <h3>🛷 Sleigh departs in</h3>
+        <div class="countdown ice" style="font-size:1.3rem;">--</div>
+      </div>
+      <div class="panel">
+        <h3>📅 This Week</h3>
+        <ul>
+          <li>Mon: Wrapping paper restock, Level 1</li>
+          <li>Tue: Reindeer flight drills, 0600</li>
+          <li>Wed: Carols in the canteen, 1230</li>
+          <li>Thu: Reindeer flight drills, 0600</li>
+          <li>Fri: Ugly Jumper Day 🧶</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>🍪 Canteen Menu</h3>
+        <ul>
+          <li>Gingerbread (all day, every day)</li>
+          <li>Hot cocoa, Level 2 machine fixed</li>
+          <li>Mince pies (Thursday only)</li>
+          <li>Pavlova (Southern team's request)</li>
+        </ul>
+      </div>
+      <div class="panel red">
+        <h3 class="bad">⚠ Security Notice</h3>
+        <div>The Archives basement is restricted until the List Engine investigation is complete. Please do not discuss the incident outside the Noel Division.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"><footer></footer></div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>
