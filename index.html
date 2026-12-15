@@ -21,12 +21,14 @@
   </div></div>
 
   <div class="banner">
-<div class="ascii">    <span class="star">★</span>
-   /<span class="o1">o</span>\
-  / <span class="o2">*</span> \
- /<span class="o3">o</span>   <span class="o1">o</span>\
-/__<span class="o2">*</span>__<span class="o3">o</span>\
-   <span class="trunk">|_|</span></div>
+<div class="ascii">      <span class="star">★</span>
+     /<span class="o2">o</span>\
+    /<span class="o3">*</span> <span class="o3">*</span>\
+   / <span class="o2">o</span> <span class="o2">o</span> \
+  /<span class="o2">*</span> <span class="o1">o</span> <span class="o1">o</span> <span class="o2">*</span>\
+ / <span class="o1">o</span> <span class="o3">*</span> <span class="o3">*</span> <span class="o1">o</span> \
+/<span class="o1">*</span> <span class="o3">o</span> <span class="o2">*</span> <span class="o2">*</span> <span class="o3">o</span> <span class="o1">*</span>\
+     <span class="trunk">|_|</span></div>
     <div class="banner-text" style="text-align:left;">
       <div class="big">NOEL DIVISION</div>
       <div class="small">THE NORTH POLE STAFF INTRANET</div>
@@ -49,19 +51,37 @@
 
 <script src="shared.js"></script>
 <script>
-  // Any name/passcode is accepted: this page just sets the "logged in" name shown on other pages.
+  // ===== LOGIN SETTINGS =====
+  // SHA-256 hash of "ELFID:PASSCODE" in UPPERCASE (spaces removed). Current: PIP / PASSWORD123
+  const LOGIN_HASH = "25f85e0a07dcfdd48abd5a6928b8af346c7eb107858e332424a654428a4e8e60";
+
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  document.getElementById("loginForm").addEventListener("submit", async e => {
+  const $ = id => document.getElementById(id);
+  async function sha256(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let tries = 0;
+  $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const name = document.getElementById("elfid").value.trim() || "GUEST ELF";
-    const st = document.getElementById("loginStatus");
+    const id = $("elfid").value.toUpperCase().replace(/\s+/g, "");
+    const pass = $("pass").value.toUpperCase().replace(/\s+/g, "");
+    const st = $("loginStatus");
+    if (!id || !pass) return;
     st.className = "";
     st.textContent = "> Verifying credentials ...";
     await sleep(900);
-    st.textContent += "\n> WELCOME, " + name.toUpperCase() + ". ❄";
-    try { sessionStorage.setItem("noelUser", name.toUpperCase()); } catch (err) {}
-    await sleep(900);
-    location.href = "home.html";
+    if ((await sha256(id + ":" + pass)) === LOGIN_HASH) {
+      st.textContent += "\n> WELCOME, " + id + ". ❄";
+      try { sessionStorage.setItem("noelUser", id); } catch (err) {}
+      await sleep(900);
+      location.href = "home.html";
+    } else {
+      tries++;
+      st.className = "bad";
+      st.textContent = "> ACCESS DENIED. Invalid Elf ID or passcode.\n> Failed attempts: " + tries;
+      $("pass").value = ""; $("pass").focus();
+    }
   });
 </script>
 </body>
