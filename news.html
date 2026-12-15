@@ -73,22 +73,13 @@
       </div>
       <div class="panel">
         <h3>📅 This Week</h3>
-        <ul>
-          <li>Mon: Wrapping paper restock, Level 1</li>
-          <li>Tue: Reindeer flight drills, 0600</li>
-          <li>Wed: Carols in the canteen, 1230</li>
-          <li>Thu: Reindeer flight drills, 0600</li>
-          <li>Fri: Ugly Jumper Day 🧶</li>
-        </ul>
+        <div class="dim" id="weekLabel" style="margin:-4px 0 8px;font-size:.85rem;"></div>
+        <ul id="thisWeek"></ul>
       </div>
       <div class="panel">
         <h3>🍪 Canteen Menu</h3>
-        <ul>
-          <li>Gingerbread (all day, every day)</li>
-          <li>Hot cocoa, Level 2 machine fixed</li>
-          <li>Mince pies (Thursday only)</li>
-          <li>Pavlova (Southern team's request)</li>
-        </ul>
+        <div class="dim" id="menuLabel" style="margin:-4px 0 8px;font-size:.85rem;"></div>
+        <ul id="canteen"></ul>
       </div>
       <div class="panel red">
         <h3 class="bad">⚠ Security Notice</h3>
@@ -100,5 +91,41 @@
   <div id="footer"><footer></footer></div>
 </div>
 <script src="shared.js"></script>
+<script>
+  // ===== WEEKLY CONTENT =====
+  // Week 1 = 1–7 Dec, Week 2 = 8–14, Week 3 = 15–21, Week 4 = 22–28, Week 5 = 29–31.
+  // Before December shows Week 1. To preview a week, add ?week=3 to the page address.
+  const WEEKS = [
+    { label: "1–7 December",
+      events: ["Mon: Advent calendar unveiling, Main Hall", "Tue: Reindeer flight drills, 0600", "Wed: List Engine checksum audit (Archives)", "Thu: Toy Testing open day 🧸", "Fri: First carols in the canteen, 1230", "Sat: Wreath-making workshop, Level 3"],
+      menu:   ["Gingerbread (all day, every day)", "Pumpkin soup with crusty bread", "Cheese toasties (Tuesday)", "Hot cocoa, Level 2 machine fixed", "Shortbread stars"] },
+    { label: "8–14 December",
+      events: ["Mon: Wrapping paper restock, Level 1", "Tue: Reindeer flight drills, 0600", "Wed: Password change deadline reminder (IT)", "Thu: Reindeer flight drills, 0600", "Fri: Ugly Jumper Day 🧶", "Sat: Snowball fight, North Field (helmets required)"],
+      menu:   ["Gingerbread (all day, every day)", "Roast vegetable pie", "Mince pies (Thursday only)", "Peppermint hot chocolate", "Pavlova (Southern team's request)"] },
+    { label: "15–21 December",
+      events: ["Mon: Final toy quality inspections", "Tue: Full sleigh dress rehearsal, 0500", "Wed: Carols in the canteen, 1230", "Thu: Gift loading practice (Bay 4)", "Fri: Password change deadline (20 Dec)", "Sun: Santa's suit fitting. Do not disturb."],
+      menu:   ["Gingerbread (all day, every day)", "Shepherd's pie", "Christmas pudding with custard", "Eggnog (non-alcoholic, elf-strength)", "Prawn rolls (Banjo insisted)"] },
+    { label: "22–28 December",
+      events: ["Mon: Final List check (twice)", "Tue: Gift loading, all bays, all day", "Wed: 🎄 CHRISTMAS EVE: sleigh departs 1800", "Thu: 🎁 CHRISTMAS DAY: Workshop closed", "Fri: Boxing Day sleep-in (official policy)", "Sat: Reindeer spa day"],
+      menu:   ["Gingerbread (all day, every day)", "Christmas Eve: sleigh-crew packed lunches", "Christmas Day: roast with all the trimmings", "Boxing Day: leftovers, glorious leftovers", "Trifle, mango and cherries (Southern team)"] },
+    { label: "29–31 December",
+      events: ["Mon: Post-delivery debrief, Main Hall", "Tue: Letters of thanks sorting begins", "Wed: New Year's Eve party, 2000 🎆", "Ongoing: Lost property amnesty, IT Helpdesk"],
+      menu:   ["Gingerbread (still, somehow)", "Turkey sandwiches (the last ones, we promise)", "Fruit salad (everyone needs it)", "New Year's Eve: sparkling apple juice and sausage rolls"] }
+  ];
+
+  (function () {
+    const now = new Date();
+    let w = 0;
+    const forced = parseInt(new URLSearchParams(location.search).get("week"), 10);
+    if (forced >= 1 && forced <= WEEKS.length) w = forced - 1;
+    else if (now.getMonth() === 11) w = Math.min(Math.floor((now.getDate() - 1) / 7), WEEKS.length - 1);
+    const wk = WEEKS[w];
+    const li = arr => arr.map(x => `<li>${x}</li>`).join("");
+    document.getElementById("weekLabel").textContent = "Week of " + wk.label;
+    document.getElementById("menuLabel").textContent = "Week of " + wk.label;
+    document.getElementById("thisWeek").innerHTML = li(wk.events);
+    document.getElementById("canteen").innerHTML = li(wk.menu);
+  })();
+</script>
 </body>
 </html>
