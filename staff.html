@@ -6,19 +6,24 @@
 <title>NOEL DIVISION // Staff Directory</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .search { max-width: 420px; margin-bottom: 20px; }
-  .people { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-  .person { border: 1px solid var(--green-dim); background: var(--panel); padding: 14px 16px; }
-  .person .top { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
-  .avatar { font-size: 2rem; text-shadow: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--green-dim); flex-shrink: 0; }
+  .filters { display: grid; gap: 12px; grid-template-columns: 2fr 1fr; margin-bottom: 10px; }
+  .count { color: var(--green-dim); margin-bottom: 16px; }
+  .people { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .person { border: 1px solid var(--green-dim); background: var(--panel); padding: 12px 14px; }
+  .person .top { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+  .avatar { font-size: 1.6rem; text-shadow: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--green-dim); flex-shrink: 0; }
   .person .name { color: var(--ice); text-shadow: 0 0 6px rgba(191,233,255,.6); }
-  .person .role { color: var(--gold); font-size: .9rem; }
-  .person dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .9rem; }
+  .person .role { color: var(--gold); font-size: .88rem; }
+  .person dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; font-size: .88rem; }
   .person dt { color: var(--green-dim); }
   .person dd { margin: 0; }
-  .person .note { margin-top: 8px; font-size: .9rem; color: var(--green); }
+  .person .note { margin-top: 6px; font-size: .88rem; }
   .person.retired { opacity: .8; border-style: dashed; }
-  #none { margin-top: 10px; }
+  .pager { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 22px; }
+  .pager button { padding: 6px 12px; font-size: .9rem; letter-spacing: 1px; box-shadow: none; }
+  .pager button.on { background: var(--green); color: var(--bg); text-shadow: none; }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  @media (max-width: 600px) { .filters { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -28,52 +33,148 @@
   <h1>Staff Directory</h1>
   <div class="sub">Find an elf, a department or an extension.</div>
 
-  <input class="search" id="search" placeholder="> search name, role or department..." aria-label="Search staff">
+  <div class="filters">
+    <input id="search" placeholder="> search name, role or extension..." aria-label="Search staff">
+    <select id="dept" aria-label="Filter by department"><option value="">All departments</option></select>
+  </div>
+  <div class="count" id="count"></div>
   <div class="people" id="people"></div>
-  <div id="none" class="dim hidden">&gt; No matching elves found.</div>
+  <div class="pager" id="pager"></div>
 
-  <div id="footer"><footer></footer></div>
+  <div id="footer"></div>
 </div>
 
 <script src="shared.js"></script>
 <script>
-  // Edit this list to add or change staff.
-  // status: "ok" (Active), "hold" (On leave), "off" (Retired / deactivated), "stop" (Access suspended)
+  // 100 staff. Edit freely: status is "ok" (Active), "hold" (On leave), "off" (Retired), "stop" (Suspended)
   const STAFF = [
-    { av: "🎅", name: "S. Claus", role: "Chief Executive", dept: "Executive Office", ext: "0001",
-      status: "ok", statusText: "ACTIVE", note: "Door is always open. Except on Christmas Eve." },
-    { av: "🍪", name: "Mrs M. Claus", role: "Chief Operating Officer", dept: "Executive Office", ext: "0002",
-      status: "ok", statusText: "ACTIVE", note: "Final say on all biscuit-related policy." },
-    { av: "📜", name: "Wren Tinselby", role: "Head of List Integrity", dept: "North Pole Archives", ext: "1224",
-      status: "ok", statusText: "ACTIVE", note: "Currently leading the List Engine breach investigation. Please direct all information to Wren." },
-    { av: "🌙", name: "Pip Hollowell", role: "Night Clerk", dept: "North Pole Archives", ext: "1247",
-      status: "ok", statusText: "ACTIVE", note: "Night shift, 10pm to 6am. Crossword champion three years running." },
-    { av: "🪶", name: "Barnaby Quill", role: "Head Archivist (Retired)", dept: "North Pole Archives", ext: "—",
-      status: "off", statusText: "RETIRED", retired: true,
-      note: "312 years of service. Retired to \"somewhere warm\". Forwarding address: not provided." },
-    { av: "💻", name: "Kip Frostwick", role: "IT Helpdesk Lead", dept: "Information Technology", ext: "2512",
-      status: "ok", statusText: "ACTIVE", note: "Have you tried turning it off and on again?" },
-    { av: "🧸", name: "Kezia Plum", role: "Senior Toy Tester", dept: "Toy Quality Assurance", ext: "3310",
-      status: "hold", statusText: "ON LEAVE", note: "On leave from 30 November. Out-of-office reply active." },
-    { av: "📣", name: "Holly Jinglebottom", role: "Communications Manager", dept: "Communications", ext: "4401",
-      status: "ok", statusText: "ACTIVE", note: "Editor of Workshop News. Send her your stories!" },
-    { av: "🛷", name: "Juniper Sprocket", role: "Flight Director", dept: "Sleigh Operations", ext: "5524",
-      status: "ok", statusText: "ACTIVE", note: "Elf of the Month. Has never missed a delivery window." },
-    { av: "🦌", name: "Moss Underbough", role: "Head Reindeer Keeper", dept: "Sleigh Operations", ext: "5530",
-      status: "ok", statusText: "ACTIVE", note: "Please do not feed the reindeer candy canes. Moss means it." },
-    { av: "🎁", name: "Tibbet Ribbonsworth", role: "Wrapping Supervisor", dept: "Workshop Floor", ext: "6120",
-      status: "ok", statusText: "ACTIVE", note: "Has personally wrapped 1.2 million presents. Hates sticky tape shortages." },
-    { av: "☀️", name: "Banjo Wattleby", role: "Southern Hemisphere Liaison", dept: "Global Deliveries", ext: "7061",
-      status: "ok", statusText: "ACTIVE", note: "Based in Wollongong, NSW. Insists Christmas is better with a beach." }
+    {"av": "🎅", "name": "S. Claus", "role": "Chief Executive", "dept": "Executive Office", "ext": "0001", "status": "ok", "statusText": "ACTIVE", "note": "Door is always open. Except on Christmas Eve."},
+    {"av": "🍪", "name": "Mrs M. Claus", "role": "Chief Operating Officer", "dept": "Executive Office", "ext": "0002", "status": "ok", "statusText": "ACTIVE", "note": "Final say on all biscuit-related policy."},
+    {"av": "🧸", "name": "Ash Applecheek", "role": "Toy Tester", "dept": "Toy Quality Assurance", "ext": "3315", "status": "ok", "statusText": "ACTIVE", "note": "Currently learning to surf (Southern team exchange)."},
+    {"av": "🌏", "name": "Cinnamon Bauble", "role": "Liaison: Asia", "dept": "Global Deliveries", "ext": "7013", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🔨", "name": "Button Bellweather", "role": "Woodworker", "dept": "Workshop Floor", "ext": "6123", "status": "ok", "statusText": "ACTIVE", "note": "Volunteers at the reindeer nursery on weekends."},
+    {"av": "💻", "name": "Goldie Brightwick", "role": "Helpdesk Assistant", "dept": "Information Technology", "ext": "2512", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🔨", "name": "Fizz Buttonhole", "role": "Robot Technician", "dept": "Workshop Floor", "ext": "6120", "status": "ok", "statusText": "ACTIVE", "note": "Has a theory about who took the last mince pie."},
+    {"av": "🍪", "name": "Yarrow Candlewick", "role": "Gingerbread Architect", "dept": "Kitchen & Canteen", "ext": "8113", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🌏", "name": "Pudding Chestnut", "role": "Liaison: Pacific", "dept": "Global Deliveries", "ext": "7015", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🍪", "name": "Glimmer Cinderby", "role": "Baker", "dept": "Kitchen & Canteen", "ext": "8115", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📜", "name": "Ember Cocoabean", "role": "Records Clerk", "dept": "North Pole Archives", "ext": "1212", "status": "ok", "statusText": "ACTIVE", "note": "Sings carols while working. Loudly."},
+    {"av": "🎁", "name": "Bodhi Cranberry", "role": "Dispatch Coordinator", "dept": "Wrapping & Dispatch", "ext": "6214", "status": "ok", "statusText": "ACTIVE", "note": "Can spot a wonky bow from across the room."},
+    {"av": "✉️", "name": "Thistle Crumpet", "role": "Wish Translator", "dept": "Letters & Wishes", "ext": "1412", "status": "hold", "statusText": "ON LEAVE", "note": "Reads 600 letters a day and cries at about 40 of them."},
+    {"av": "🔨", "name": "Juno Dapplewood", "role": "Doll Stitcher", "dept": "Workshop Floor", "ext": "6114", "status": "ok", "statusText": "ACTIVE", "note": "Has never once lost a gift tag."},
+    {"av": "✉️", "name": "Ginger Dingleberry", "role": "Reply Writer", "dept": "Letters & Wishes", "ext": "1413", "status": "ok", "statusText": "ACTIVE", "note": "Once fixed the sleigh with a candy cane and some string."},
+    {"av": "🎁", "name": "Wren Eggnogg", "role": "Gift Tag Writer", "dept": "Wrapping & Dispatch", "ext": "6218", "status": "ok", "statusText": "ACTIVE", "note": "Can name every one of Santa's hats."},
+    {"av": "🌏", "name": "Sprig Elfington", "role": "Liaison: Africa", "dept": "Global Deliveries", "ext": "7012", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🦌", "name": "Quince Evergreen", "role": "Hay Supplier", "dept": "Reindeer Care", "ext": "5316", "status": "hold", "statusText": "ON LEAVE", "note": ""},
+    {"av": "🌏", "name": "Orla Fairweather", "role": "Chimney Surveyor", "dept": "Global Deliveries", "ext": "7016", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🍪", "name": "Gumdrop Fernwhistle", "role": "Gingerbread Architect", "dept": "Kitchen & Canteen", "ext": "8117", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🛷", "name": "Olive Frostbite", "role": "Navigator", "dept": "Sleigh Operations", "ext": "5511", "status": "ok", "statusText": "ACTIVE", "note": "Training for the Workshop fun run."},
+    {"av": "🎁", "name": "Rowan Frostbloom", "role": "Wrapper", "dept": "Wrapping & Dispatch", "ext": "6216", "status": "ok", "statusText": "ACTIVE", "note": "Very good at hide and seek. Has been missing since Tuesday."},
+    {"av": "🌏", "name": "Larch Frostfeather", "role": "Liaison: the Americas", "dept": "Global Deliveries", "ext": "7014", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "💻", "name": "Kip Frostwick", "role": "IT Helpdesk Lead", "dept": "Information Technology", "ext": "2512", "status": "ok", "statusText": "ACTIVE", "note": "Have you tried turning it off and on again?"},
+    {"av": "🎁", "name": "Poppy Fruitcake", "role": "Ribbon Curler", "dept": "Wrapping & Dispatch", "ext": "6215", "status": "ok", "statusText": "ACTIVE", "note": "Draws the maps for Sleigh Ops by hand."},
+    {"av": "✉️", "name": "Sage Fudge", "role": "Letter Reader", "dept": "Letters & Wishes", "ext": "1415", "status": "ok", "statusText": "ACTIVE", "note": "Night owl. Prefers the late shift."},
+    {"av": "🔨", "name": "Fig Garland", "role": "Woodworker", "dept": "Workshop Floor", "ext": "6113", "status": "ok", "statusText": "ACTIVE", "note": "Keeps the List Engine's brass cogs polished."},
+    {"av": "🛷", "name": "Tansy Gingerbeard", "role": "Runner Polisher", "dept": "Sleigh Operations", "ext": "5513", "status": "ok", "statusText": "ACTIVE", "note": "Writes the jokes in the Christmas crackers."},
+    {"av": "📜", "name": "Ziggy Gingersnap", "role": "List Checker", "dept": "North Pole Archives", "ext": "1213", "status": "ok", "statusText": "ACTIVE", "note": "Bakes 9,000 gingerbread biscuits a week."},
+    {"av": "🦌", "name": "Bell Gladrags", "role": "Harness Fitter", "dept": "Reindeer Care", "ext": "5313", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🍪", "name": "Fable Glitterby", "role": "Baker", "dept": "Kitchen & Canteen", "ext": "8111", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🎁", "name": "Clove Glowworm", "role": "Bow Specialist", "dept": "Wrapping & Dispatch", "ext": "6217", "status": "ok", "statusText": "ACTIVE", "note": "Leads the Wednesday canteen carols."},
+    {"av": "✉️", "name": "Iggy Gumboot", "role": "Wish Translator", "dept": "Letters & Wishes", "ext": "1416", "status": "ok", "statusText": "ACTIVE", "note": "Personally checks every train set goes 'choo'."},
+    {"av": "📣", "name": "Bramble Hazelnut", "role": "Newsletter Writer", "dept": "Communications", "ext": "4411", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📜", "name": "Fennel Hearthstone", "role": "Archivist", "dept": "North Pole Archives", "ext": "1215", "status": "ok", "statusText": "ACTIVE", "note": "Responsible for the bounce in every bouncy ball."},
+    {"av": "🧹", "name": "Marzipan Hollow", "role": "Caretaker", "dept": "Facilities", "ext": "9013", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🌏", "name": "Lumen Holloway", "role": "Liaison: Africa", "dept": "Global Deliveries", "ext": "7019", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🌙", "name": "Pip Hollowell", "role": "Night Clerk", "dept": "North Pole Archives", "ext": "1247", "status": "ok", "statusText": "ACTIVE", "note": "Night shift, 10pm to 6am. Crossword champion three years running."},
+    {"av": "🔨", "name": "Ursa Hollybush", "role": "Senior Toymaker", "dept": "Workshop Floor", "ext": "6112", "status": "ok", "statusText": "ACTIVE", "note": "Swears the Archives basement is haunted. It isn't."},
+    {"av": "🦌", "name": "Cocoa Hopscotch", "role": "Stable Hand", "dept": "Reindeer Care", "ext": "5315", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🔨", "name": "Elm Icefern", "role": "Bicycle Assembler", "dept": "Workshop Floor", "ext": "6117", "status": "ok", "statusText": "ACTIVE", "note": "Can tell a toy's age by its squeak."},
+    {"av": "🦌", "name": "Sorrel Icicle", "role": "Hoof Groomer", "dept": "Reindeer Care", "ext": "5314", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📣", "name": "Holly Jinglebottom", "role": "Communications Manager", "dept": "Communications", "ext": "4401", "status": "ok", "statusText": "ACTIVE", "note": "Editor of Workshop News. Send her your stories!"},
+    {"av": "🦌", "name": "Clementine Jollyfield", "role": "Stable Hand", "dept": "Reindeer Care", "ext": "5311", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🧹", "name": "Dimple Jumper", "role": "Icicle Removal Specialist", "dept": "Facilities", "ext": "9014", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🌏", "name": "Zinnia Kettlewell", "role": "Address Checker", "dept": "Global Deliveries", "ext": "7017", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🍪", "name": "Willow Lanternby", "role": "Cocoa Barista", "dept": "Kitchen & Canteen", "ext": "8116", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🎁", "name": "Gem Lollipop", "role": "Bow Specialist", "dept": "Wrapping & Dispatch", "ext": "6212", "status": "ok", "statusText": "ACTIVE", "note": "Keeps a spare carrot in every pocket."},
+    {"av": "💻", "name": "Lark Marshmallow", "role": "Network Elf", "dept": "Information Technology", "ext": "2514", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🎁", "name": "Rue Merriweather", "role": "Gift Tag Writer", "dept": "Wrapping & Dispatch", "ext": "6213", "status": "ok", "statusText": "ACTIVE", "note": "Hand-paints every toy soldier's moustache."},
+    {"av": "🔨", "name": "Alder Mincepie", "role": "Doll Stitcher", "dept": "Workshop Floor", "ext": "6124", "status": "ok", "statusText": "ACTIVE", "note": "Can wrap a bicycle in under four minutes."},
+    {"av": "🛷", "name": "Quill Mistletoe", "role": "Flight Planner", "dept": "Sleigh Operations", "ext": "5514", "status": "ok", "statusText": "ACTIVE", "note": "Holds the Workshop record for paper-plane distance."},
+    {"av": "🧸", "name": "Crisp Mittens", "role": "Toy Tester", "dept": "Toy Quality Assurance", "ext": "3311", "status": "ok", "statusText": "ACTIVE", "note": "Is not allowed near the printer."},
+    {"av": "🔨", "name": "Toffee Muffinby", "role": "Senior Toymaker", "dept": "Workshop Floor", "ext": "6122", "status": "ok", "statusText": "ACTIVE", "note": "Organises the Ugly Jumper Day judging."},
+    {"av": "✉️", "name": "Dewdrop Northcott", "role": "Crayon Decoder", "dept": "Letters & Wishes", "ext": "1418", "status": "ok", "statusText": "ACTIVE", "note": "Has a pet snow owl called Gerald."},
+    {"av": "🧹", "name": "Pebble Nutcracker", "role": "Fairy-Light Electrician", "dept": "Facilities", "ext": "9016", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🧹", "name": "Acorn Nutmeg", "role": "Fairy-Light Electrician", "dept": "Facilities", "ext": "9012", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🍪", "name": "Flurry Oakleaf", "role": "Cocoa Barista", "dept": "Kitchen & Canteen", "ext": "8112", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📣", "name": "Maple Ornament", "role": "Photographer", "dept": "Communications", "ext": "4412", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📜", "name": "Tumble Peppermint", "role": "Records Clerk", "dept": "North Pole Archives", "ext": "1216", "status": "ok", "statusText": "ACTIVE", "note": "Knitted scarves for the whole reindeer team."},
+    {"av": "🔨", "name": "Lolly Pinecone", "role": "Puzzle Cutter", "dept": "Workshop Floor", "ext": "6126", "status": "ok", "statusText": "ACTIVE", "note": "Sorts letters by smell (it works, apparently)."},
+    {"av": "🔨", "name": "Umber Pinewhistle", "role": "Toymaker", "dept": "Workshop Floor", "ext": "6121", "status": "ok", "statusText": "ACTIVE", "note": "On the canteen's pavlova taste-testing panel."},
+    {"av": "🧸", "name": "Kezia Plum", "role": "Senior Toy Tester", "dept": "Toy Quality Assurance", "ext": "3310", "status": "hold", "statusText": "ON LEAVE", "note": "On leave from 30 November. Out-of-office reply active."},
+    {"av": "🎁", "name": "Birch Plumpudding", "role": "Wrapper", "dept": "Wrapping & Dispatch", "ext": "6211", "status": "ok", "statusText": "ACTIVE", "note": "Allergic to glitter. Works in Wrapping anyway."},
+    {"av": "🔨", "name": "Jolly Popcorn", "role": "Paint Finisher", "dept": "Workshop Floor", "ext": "6118", "status": "ok", "statusText": "ACTIVE", "note": "Reindeer like this elf more than they like Moss."},
+    {"av": "✉️", "name": "Mitten Pudding", "role": "Crayon Decoder", "dept": "Letters & Wishes", "ext": "1414", "status": "ok", "statusText": "ACTIVE", "note": "Always first in, last out."},
+    {"av": "💻", "name": "Robin Puddingstone", "role": "Network Elf", "dept": "Information Technology", "ext": "2511", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🧸", "name": "Evergreen Quicksnow", "role": "Squeak Inspector", "dept": "Toy Quality Assurance", "ext": "3312", "status": "ok", "statusText": "ACTIVE", "note": "Started at the Workshop 2 weeks ago. Very excited."},
+    {"av": "🪶", "name": "Barnaby Quill", "role": "Head Archivist (Retired)", "dept": "North Pole Archives", "ext": "—", "status": "off", "statusText": "RETIRED", "note": "312 years of service. Retired to \"somewhere warm\". Forwarding address: not provided.", "retired": true},
+    {"av": "✉️", "name": "Inky Quilt", "role": "Reply Writer", "dept": "Letters & Wishes", "ext": "1417", "status": "ok", "statusText": "ACTIVE", "note": "Still owes Pip a biscuit."},
+    {"av": "🦌", "name": "Sleet Redberry", "role": "Hay Supplier", "dept": "Reindeer Care", "ext": "5312", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🍪", "name": "Indigo Ribbon", "role": "Pudding Chef", "dept": "Kitchen & Canteen", "ext": "8114", "status": "hold", "statusText": "ON LEAVE", "note": ""},
+    {"av": "🎁", "name": "Tibbet Ribbonsworth", "role": "Wrapping Supervisor", "dept": "Wrapping & Dispatch", "ext": "6120", "status": "ok", "statusText": "ACTIVE", "note": "Has personally wrapped 1.2 million presents. Hates sticky tape shortages."},
+    {"av": "🧸", "name": "Velvet Sledgeworth", "role": "Bounce Analyst", "dept": "Toy Quality Assurance", "ext": "3313", "status": "hold", "statusText": "ON LEAVE", "note": "Responsible for 2,000km of fairy lights."},
+    {"av": "🎁", "name": "Opal Sleighbell", "role": "Dispatch Coordinator", "dept": "Wrapping & Dispatch", "ext": "6219", "status": "ok", "statusText": "ACTIVE", "note": "Fluent in 37 languages and crayon."},
+    {"av": "🔨", "name": "Yule Snowberry", "role": "Train Set Engineer", "dept": "Workshop Floor", "ext": "6125", "status": "ok", "statusText": "ACTIVE", "note": "Once delivered a present to the wrong igloo. Never again."},
+    {"av": "🌏", "name": "Drizzle Snowdrift", "role": "Liaison: Europe", "dept": "Global Deliveries", "ext": "7018", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🔨", "name": "Jingle Snowglobe", "role": "Toymaker", "dept": "Workshop Floor", "ext": "6111", "status": "ok", "statusText": "ACTIVE", "note": "Allergic to reindeer. Works in Reindeer Care anyway."},
+    {"av": "📜", "name": "Nutmeg Sparkle", "role": "Night Clerk", "dept": "North Pole Archives", "ext": "1214", "status": "ok", "statusText": "ACTIVE", "note": "Translates letters written entirely in emoji."},
+    {"av": "🛷", "name": "Juniper Sprocket", "role": "Flight Director", "dept": "Sleigh Operations", "ext": "5524", "status": "ok", "statusText": "ACTIVE", "note": "Elf of the Month. Has never missed a delivery window."},
+    {"av": "🛷", "name": "Huckle Sprucewood", "role": "Navigator", "dept": "Sleigh Operations", "ext": "5516", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📜", "name": "Dusty Starfrost", "role": "Archivist", "dept": "North Pole Archives", "ext": "1211", "status": "ok", "statusText": "ACTIVE", "note": "Do not touch the cocoa machine settings. Thank you."},
+    {"av": "✉️", "name": "Dot Starling", "role": "Letter Reader", "dept": "Letters & Wishes", "ext": "1411", "status": "hold", "statusText": "ON LEAVE", "note": "Knows every chimney in Iceland by heart."},
+    {"av": "💻", "name": "Waffle Stocking", "role": "Systems Administrator", "dept": "Information Technology", "ext": "2513", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🔨", "name": "Ruffle Sugarplum", "role": "Puzzle Cutter", "dept": "Workshop Floor", "ext": "6116", "status": "ok", "statusText": "ACTIVE", "note": "Plays the bagpipes at staff parties. Sorry."},
+    {"av": "📣", "name": "Merry Thimble", "role": "Newsletter Writer", "dept": "Communications", "ext": "4413", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "📜", "name": "Wren Tinselby", "role": "Head of List Integrity", "dept": "North Pole Archives", "ext": "1224", "status": "ok", "statusText": "ACTIVE", "note": "Currently leading the List Engine breach investigation. Please direct all information to Wren."},
+    {"av": "📣", "name": "Pepper Tinseltoes", "role": "Photographer", "dept": "Communications", "ext": "4414", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🔨", "name": "Nell Tinsley", "role": "Kite Builder", "dept": "Workshop Floor", "ext": "6119", "status": "ok", "statusText": "ACTIVE", "note": "Keeps the snowploughs running in -40°C."},
+    {"av": "🌏", "name": "Ivy Toffeepot", "role": "Liaison: Europe", "dept": "Global Deliveries", "ext": "7011", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🛷", "name": "Hazel Tumbleweed", "role": "Sleigh Mechanic", "dept": "Sleigh Operations", "ext": "5512", "status": "ok", "statusText": "ACTIVE", "note": "Has tested 4,000 rubber ducks this year."},
+    {"av": "🦌", "name": "Moss Underbough", "role": "Head Reindeer Keeper", "dept": "Reindeer Care", "ext": "5530", "status": "ok", "statusText": "ACTIVE", "note": "Please do not feed the reindeer candy canes. Moss means it."},
+    {"av": "🧹", "name": "Nib Upperbough", "role": "Snow Plough Operator", "dept": "Facilities", "ext": "9011", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🧹", "name": "Wick Velvetine", "role": "Snow Plough Operator", "dept": "Facilities", "ext": "9015", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "☀️", "name": "Banjo Wattleby", "role": "Southern Hemisphere Liaison", "dept": "Global Deliveries", "ext": "7061", "status": "ok", "statusText": "ACTIVE", "note": "Based in Wollongong, NSW. Insists Christmas is better with a beach."},
+    {"av": "🧸", "name": "Vesper Wintergreen", "role": "Safety Checker", "dept": "Toy Quality Assurance", "ext": "3314", "status": "ok", "statusText": "ACTIVE", "note": "Building a model of the North Pole out of matchsticks."},
+    {"av": "🔨", "name": "Noggin Wishbone", "role": "Train Set Engineer", "dept": "Workshop Floor", "ext": "6115", "status": "ok", "statusText": "ACTIVE", "note": "Collects snow globes. Has 412."},
+    {"av": "🛷", "name": "Hopkin Woolsock", "role": "Weather Watcher", "dept": "Sleigh Operations", "ext": "5515", "status": "ok", "statusText": "ACTIVE", "note": "Proud owner of the North Pole's only skateboard."},
+    {"av": "🛷", "name": "Hamlet Wreath", "role": "Sleigh Mechanic", "dept": "Sleigh Operations", "ext": "5517", "status": "ok", "statusText": "ACTIVE", "note": ""},
+    {"av": "🧸", "name": "Oaken Yuletide", "role": "Squeak Inspector", "dept": "Toy Quality Assurance", "ext": "3316", "status": "ok", "statusText": "ACTIVE", "note": "Makes the best rocking horses in the Workshop."}
   ];
 
+  const PER_PAGE = 21;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let page = 1;
 
-  function render(q) {
-    q = (q || "").toLowerCase();
-    const list = STAFF.filter(p => (p.name + " " + p.role + " " + p.dept).toLowerCase().includes(q));
-    $("people").innerHTML = list.map(p => `
+  [...new Set(STAFF.map(p => p.dept))].sort().forEach(d => {
+    const o = document.createElement("option"); o.value = d; o.textContent = d; $("dept").appendChild(o);
+  });
+
+  function filtered() {
+    const q = $("search").value.toLowerCase().trim();
+    const d = $("dept").value;
+    return STAFF.filter(p => (!d || p.dept === d) &&
+      (p.name + " " + p.role + " " + p.dept + " " + p.ext).toLowerCase().includes(q));
+  }
+
+  function render() {
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    page = Math.min(page, pages);
+    const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    $("count").textContent = list.length
+      ? `> Showing ${(page - 1) * PER_PAGE + 1}–${(page - 1) * PER_PAGE + shown.length} of ${list.length} staff` + (list.length < STAFF.length ? ` (${STAFF.length} total)` : "")
+      : "> No matching elves found.";
+    $("people").innerHTML = shown.map(p => `
       <div class="person ${p.retired ? "retired" : ""}">
         <div class="top">
           <div class="avatar">${p.av}</div>
@@ -84,12 +185,20 @@
           <dt>Ext.</dt><dd>${esc(p.ext)}</dd>
           <dt>Status</dt><dd><span class="tag ${p.status}">${esc(p.statusText)}</span></dd>
         </dl>
-        <div class="note">${esc(p.note)}</div>
+        ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
       </div>`).join("");
-    $("none").classList.toggle("hidden", list.length > 0);
+    let h = `<button ${page === 1 ? "disabled" : ""} data-p="${page - 1}">&lt; PREV</button>`;
+    for (let i = 1; i <= pages; i++) h += `<button class="${i === page ? "on" : ""}" data-p="${i}">${i}</button>`;
+    h += `<button ${page === pages ? "disabled" : ""} data-p="${page + 1}">NEXT &gt;</button>`;
+    $("pager").innerHTML = pages > 1 ? h : "";
   }
-  $("search").addEventListener("input", e => render(e.target.value));
-  render("");
+  $("pager").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    page = +b.dataset.p; render(); $("search").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("search").addEventListener("input", () => { page = 1; render(); });
+  $("dept").addEventListener("change", () => { page = 1; render(); });
+  render();
 </script>
 </body>
 </html>
