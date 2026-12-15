@@ -6,7 +6,6 @@
   const PAGES = [
     ["home.html",        "Home"],
     ["list-engine.html", "List Engine", "alert"],
-    ["vault.html",       "Frost Vault"],
     ["staff.html",       "Staff Directory"],
     ["news.html",        "Workshop News"],
     ["sleigh.html",      "Sleigh Ops"],
