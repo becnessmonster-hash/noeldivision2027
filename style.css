@@ -82,7 +82,16 @@ a:hover { color: #fff; }
   background: var(--bg); padding: 10px 14px;
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
 }
-.header .brand { color: var(--ice); letter-spacing: 3px; text-shadow: 0 0 8px rgba(191,233,255,.7); }
+.header .brand { color: var(--ice); letter-spacing: 3px; text-shadow: 0 0 8px rgba(191,233,255,.7); display: inline-flex; align-items: center; gap: 10px; }
+.logo-sm { height: 44px; width: auto; filter: drop-shadow(0 0 4px rgba(255,209,102,.45)); }
+.page-head { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }
+.page-head h1 { margin-top: 0; }
+.page-head .sub { margin-bottom: 0; }
+.logo-page { height: 135px; width: auto; flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(255,209,102,.35)); }
+.logo-center { display: block; height: 135px; width: auto; margin: 10px auto 4px; filter: drop-shadow(0 0 12px rgba(255,209,102,.35)); }
+.banner .logo-page { margin-left: auto; }
+@media (max-width: 600px) { .logo-page, .logo-center { height: 95px; } .page-head { gap: 14px; } }
+.logo-lg { display: block; width: 230px; max-width: 60vw; height: auto; margin: 26px auto 0; filter: drop-shadow(0 0 14px rgba(255,209,102,.35)); }
 .header .user { color: var(--green-dim); font-size: .9rem; }
 .header .user a { color: var(--green-dim); }
 
