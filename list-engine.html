@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="Noel_Shield.png">
 <title>NOEL DIVISION // List Engine</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -25,6 +26,8 @@
   .gift-btn { margin-top: 30px; display: inline-block; }
   .gift-btn .btn { border: none; background: var(--bg); }
   .gift-btn .btn:hover, .gift-btn .btn:focus { background: var(--green); }
+  .logo-tree { height: 135px; width: auto; flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(255,209,102,.35)); }
+  @media (max-width: 600px) { .logo-tree { height: 95px; } }
 </style>
 </head>
 <body>
@@ -32,14 +35,7 @@
   <div id="topbar"></div>
 
   <div class="banner">
-<div class="ascii">      <span class="star">★</span>
-     /<span class="o2">o</span>\
-    /<span class="o3">*</span> <span class="o3">*</span>\
-   / <span class="o2">o</span> <span class="o2">o</span> \
-  /<span class="o2">*</span> <span class="o1">o</span> <span class="o1">o</span> <span class="o2">*</span>\
- / <span class="o1">o</span> <span class="o3">*</span> <span class="o3">*</span> <span class="o1">o</span> \
-/<span class="o1">*</span> <span class="o3">o</span> <span class="o2">*</span> <span class="o2">*</span> <span class="o3">o</span> <span class="o1">*</span>\
-     <span class="trunk">|_|</span></div>
+<img src="Noel_Shield.png" class="logo-tree" alt="N.O.E.L. shield">
     <div class="banner-text">
       <div class="big">LIST ENGINE v7.24</div>
       <div class="small">❄ NAUGHTY &amp; NICE RECORDS DIVISION ❄ <span class="bad blink">● INTEGRITY ALERT</span></div>
