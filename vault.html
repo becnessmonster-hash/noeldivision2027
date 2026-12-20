@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="Noel_Shield.png">
 <title>NOEL DIVISION // Frost Vault Access</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -36,7 +37,7 @@
   <div id="topbar"></div>
 
   <div class="vault">
-    <div class="flakes">❄ ❅ ❆ ❅ ❄</div>
+    <img src="Noel_Shield.png" class="logo-center" alt="N.O.E.L. shield">
     <h1>FROST VAULT ACCESS</h1>
     <div class="sub">Authorised personnel only. All attempts are logged.</div>
 
@@ -92,13 +93,6 @@
       $("pw").value = ""; $("pw").focus();
     }
   });
-
-  /* HOW TO CHANGE THE PASSWORD
-     1. Pick a password (case and spaces are ignored, so "Nice List" = "NICELIST").
-     2. Get the SHA-256 hash of it in UPPERCASE with no spaces (any online SHA-256 generator),
-        or ask Claude to do it.
-     3. Paste it into PASSWORD_HASH above.
-     The check only works over https (GitHub Pages is fine). */
 </script>
 </body>
 </html>
