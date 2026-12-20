@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .login-wrap { text-align: center; }
-  .login-wrap .banner { justify-content: center; margin-top: 14px; }
+  .login-wrap .banner { justify-content: center; margin-top: 34px; }
+  .logo-banner { height: 135px; width: auto; filter: drop-shadow(0 0 12px rgba(255,209,102,.35)); }
+  @media (max-width: 600px) { .logo-banner { height: 95px; } }
   .login-box { display: inline-block; width: 420px; max-width: 100%; text-align: left; margin-top: 30px; }
   .login-box button { width: 100%; margin-top: 20px; }
   #loginStatus { min-height: 3em; margin-top: 14px; white-space: pre-wrap; }
@@ -17,21 +19,12 @@
 <body>
 <div class="screen login-wrap">
   <div class="candy"><div class="header">
-    <span class="brand"><img src="Noel_Shield.png" class="logo-sm" alt=""> NOEL DIVISION</span>
+    <span class="brand">❄ NOEL DIVISION</span>
     <span class="dim">SECURE STAFF NETWORK</span>
   </div></div>
 
-  <img src="Noel_Shield.png" class="logo-lg" alt="N.O.E.L. shield">
-
   <div class="banner">
-<div class="ascii">      <span class="star">★</span>
-     /<span class="o2">o</span>\
-    /<span class="o3">*</span> <span class="o3">*</span>\
-   / <span class="o2">o</span> <span class="o2">o</span> \
-  /<span class="o2">*</span> <span class="o1">o</span> <span class="o1">o</span> <span class="o2">*</span>\
- / <span class="o1">o</span> <span class="o3">*</span> <span class="o3">*</span> <span class="o1">o</span> \
-/<span class="o1">*</span> <span class="o3">o</span> <span class="o2">*</span> <span class="o2">*</span> <span class="o3">o</span> <span class="o1">*</span>\
-     <span class="trunk">|_|</span></div>
+<img src="Noel_Shield.png" class="logo-banner" alt="N.O.E.L. shield">
     <div class="banner-text" style="text-align:left;">
       <div class="big">NOEL DIVISION</div>
       <div class="small">THE NORTH POLE STAFF INTRANET</div>
